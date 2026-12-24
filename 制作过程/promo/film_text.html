@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>不服 · 纪录片式片头片尾</title>
+<style>
+:root{--paper:#f3eee3;--cream:#faf5e9;--ink:#111110;--red:#d93627;--muted:#746858}
+*{box-sizing:border-box}html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#111;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+section{position:relative;display:none;width:1280px;height:720px;overflow:hidden}
+.kicker{position:absolute;left:62px;top:42px;display:flex;align-items:center;gap:14px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:15px;font-weight:800;letter-spacing:.06em}
+.kicker:before{content:"";width:38px;height:4px;background:var(--red)}
+/* hook */
+#hook{background:var(--ink);color:var(--cream)}
+#hook .kicker{color:#bba992}
+#hook .hugequote{position:absolute;right:46px;top:54px;font-family:Georgia,serif;font-size:390px;line-height:.9;color:var(--red);font-weight:900;opacity:.92}
+#hook .ha{position:absolute;left:68px;top:170px;font-size:49px;line-height:1.3;font-weight:800;color:#e6dac8;letter-spacing:-.03em}
+#hook .ha span{color:#f1614f}
+#hook .hb{position:absolute;left:66px;top:310px;font-family:"SimSun","Songti SC",serif;font-size:83px;line-height:1.25;letter-spacing:-.04em;font-weight:900;color:var(--cream);text-shadow:5px 5px 0 #3a2420}
+#hook .hs{display:flex;align-items:center;gap:16px;position:absolute;left:71px;bottom:64px;color:#cdbda8;font-size:16px;line-height:1.55;font-weight:600}
+#hook .hs:before{content:"";width:54px;height:4px;background:var(--red);flex:none}
+#hook .hs small{display:block;font-family:Consolas,"Microsoft YaHei",monospace;font-size:11.5px;color:#93826d;font-weight:400;margin-top:2px}
+#hook .ruler{position:absolute;left:70px;top:116px;width:220px;height:2px;background:#7e6d5c}
+/* title */
+#title{background:var(--paper);color:var(--ink)}
+#title:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(18,18,16,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(18,18,16,.035) 1px,transparent 1px);background-size:40px 40px}
+#title .redcircle{position:absolute;right:-120px;top:-160px;width:480px;height:480px;border-radius:50%;background:var(--red)}
+#title .ring{position:absolute;right:152px;top:206px;width:112px;height:112px;border:12px solid var(--cream);border-radius:50%}
+#title .word{position:absolute;left:41px;top:114px;font-size:286px;line-height:.94;font-weight:900;letter-spacing:-.075em;white-space:nowrap;text-shadow:8px 7px 0 var(--red)}
+#title .en{position:absolute;left:69px;top:440px;font-family:Consolas,monospace;font-size:17px;letter-spacing:.22em;color:#6f6353;font-weight:700}
+#title .tag{position:absolute;left:68px;top:502px;font-size:38px;line-height:1.32;letter-spacing:-.045em;font-weight:900}
+#title .tag .r{color:var(--red)}
+#title .small{position:absolute;right:68px;bottom:52px;text-align:right;font-size:15px;line-height:1.55;color:#5e5143;font-weight:700}
+#title .small small{font-family:Consolas,"Microsoft YaHei",monospace;font-size:10.5px;color:#8d7f6b;display:block;margin-top:3px;font-weight:400}
+/* end */
+#end{background:var(--ink);color:var(--cream)}
+#end .redbars{position:absolute;left:-80px;bottom:-220px;width:630px;height:630px;border-radius:50%;background:var(--red);z-index:0}
+#end .kicker{color:#b7a691}
+#end .say{position:absolute;left:68px;top:126px;z-index:2;font-size:77px;line-height:1.28;letter-spacing:-.055em;font-weight:900}
+#end .say .r{color:var(--red)}
+#end .brand{position:absolute;left:61px;bottom:78px;z-index:3;display:flex;align-items:flex-end;gap:22px}
+#end .brand .w{font-size:211px;line-height:.85;font-weight:900;letter-spacing:-.08em;color:var(--cream);text-shadow:7px 7px 0 var(--red)}
+#end .brand .meta{padding-bottom:15px}
+#end .brand .meta .t{font-size:32px;font-weight:800;line-height:1.3;color:var(--cream)}
+#end .brand .meta .t .r{color:var(--cream);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:7px}
+#end .brand .meta .c{font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px;color:#a69680;letter-spacing:.08em;margin-top:10px;line-height:1.5}
+#end .credits{position:absolute;right:62px;bottom:47px;text-align:right;font-family:Consolas,"Microsoft YaHei",monospace;font-size:11px;line-height:1.65;color:#8c7d69;z-index:3}
+#end .credits b{display:block;font-family:"Microsoft YaHei";font-size:14px;color:#d0c0ab;margin-bottom:3px}
+</style>
+</head>
+<body>
+<section id="hook">
+  <div class="ruler"></div><div class="hugequote">“</div>
+  <div class="kicker"><span>01 / 一个高中生的自述</span><span style="color:#8d7b66">公开报道 · 非虚构</span></div>
+  <div class="ha" id="ha">有的学生，<span>不是没有想法。</span></div>
+  <div class="hb" id="hb">“我写出来最后<br>被说成观点幼稚。”</div>
+  <div class="hs" id="hs">小林（化名）· 温州市龙湾中学高一学生<br><small>陈琦《在青涩的议论文中，见证成长》，掌上温州客户端，2026-06-01</small></div>
+</section>
+
+<section id="title">
+  <div class="redcircle"></div><div class="ring"></div>
+  <div class="kicker"><span>02 / 一个只回反对信的读者</span></div>
+  <div class="word" id="word">不服</div>
+  <div class="en" id="en">THE OBJECTION　/　A READER WHO DISAGREES</div>
+  <div class="tag" id="tag"><span class="r">AI 不教你写作文。</span><br>它只负责不同意你。</div>
+  <div class="small" id="small">不批改　·　不代写　·　不提供素材包<br><small>只回一封有理由的反对信</small></div>
+</section>
+
+<section id="end">
+  <div class="redbars"></div>
+  <div class="kicker"><span>03 / 回到那句话</span></div>
+  <div class="say" id="say"><span class="r">不服</span>，不是抬杠。<br>是把观点，想清楚。</div>
+  <div class="brand" id="brand"><div class="w">不服</div><div class="meta"><div class="t">好观点，<span class="r">经得起反对。</span></div><div class="c">THE OBJECTION / AI EDUCATION / 30″</div></div></div>
+  <div class="credits" id="credits"><b>坏了，AI没绷住 出品</b>2026.12　/　概念片 · 实机演示<br>旁白与音乐为原创合成</div>
+</section>
+
+<script>
+(function(){
+  const params=new URLSearchParams(location.search);const seg=params.get('seg')||'hook';
+  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+  const eo=p=>1-Math.pow(1-clamp(p),3);
+  $$('section').forEach(s=>s.style.display=s.id===seg?'block':'none');
+  function op(sel,p){$(sel).style.opacity=clamp(p);}
+  function ty(sel,p,dy=22){const s=$(sel);s.style.opacity=clamp(p);s.style.transform='translateY('+((1-clamp(p))*dy)+'px)';}
+  function render(t){
+    if(seg==='hook'){
+      op('#ha', eo(clamp((t-.15)/.8)));
+      op('#hb', eo(clamp((t-2.5)/.9)));
+      op('#hs', eo(clamp((t-3.0)/.8)));
+      $('#hb').style.transform='translateY('+(1-eo(clamp((t-2.5)/.9)))*24+'px)';
+      $('#hs').style.transform='translateY('+(1-eo(clamp((t-3.0)/.8)))*12+'px)';
+    } else if(seg==='title'){
+      ty('#word',eo(clamp((t-.1)/.8)),30);
+      op('#en',eo(clamp((t-.6)/.6)));
+      ty('#tag',eo(clamp((t-1.0)/.7)),18);
+      op('#small',eo(clamp((t-1.7)/.7)));
+      $('#word').style.transform='translateY('+(1-eo(clamp((t-.1)/.8)))*30+'px) scale('+(0.95+0.05*eo(clamp((t-.1)/.8)))+')';
+    } else if(seg==='end'){
+      ty('#say',eo(clamp((t-.1)/.7)),24);
+      const pb=eo(clamp((t-1.65)/.75));
+      $('#brand').style.opacity=pb; $('#brand').style.transform='translateY('+(1-pb)*22+'px)';
+      op('#credits',eo(clamp((t-2.0)/.6)));
+    }
+  }
+  window.renderAt=function(t){render(t);};
+  if(params.get('play')==='1'){let s=performance.now();function loop(now){render((now-s)/1000%({hook:7.2,title:5.0,end:3.3}[seg]));requestAnimationFrame(loop)} requestAnimationFrame(loop)}
+  else render(Number(params.get('t')||0));
+})();
+</script>
+</body>
+</html>

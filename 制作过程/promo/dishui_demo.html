@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>不服 · 高中语文思辨写作原型</title>
+<style>
+:root{--paper:#f1ebde;--cream:#faf5ea;--ink:#151412;--red:#d93627;--red2:#a7271d;--muted:#746858;--line:#cbbda7;--green:#285d4c}
+*{box-sizing:border-box}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:-.01em}
+button,textarea{font-family:inherit}
+#app{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:linear-gradient(rgba(18,18,16,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(18,18,16,.035) 1px,transparent 1px);background-size:40px 40px}
+header{height:62px;border-bottom:2px solid var(--ink);display:flex;align-items:center;padding:0 36px;gap:16px;position:relative;z-index:4}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{display:grid;place-items:center;width:34px;height:34px;background:var(--red);color:var(--ink);font-family:"SimSun",serif;font-size:26px;font-weight:900;line-height:1}
+.brand .name{font-size:29px;font-weight:900;letter-spacing:-.09em}
+.brand .en{font-family:Consolas,monospace;font-size:9.5px;letter-spacing:.12em;color:var(--muted);margin-left:2px;line-height:1.2}
+.hrs{width:1px;height:26px;background:var(--line);margin-left:2px}
+.context{font-size:13px;font-weight:700;color:#4b4236;letter-spacing:.01em}
+.hright{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
+.tag{border:1px solid var(--line);padding:3px 8px;border-radius:30px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;letter-spacing:.03em}
+.btn-ghost{border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:800;font-size:12px;padding:6px 12px;cursor:pointer}
+.btn-ghost:hover{background:var(--ink);color:var(--cream)}
+.flow{position:relative;z-index:4;height:34px;display:flex;align-items:center;gap:17px;padding:0 36px;border-bottom:1px solid var(--line);font-size:11.5px;font-weight:800;color:#9b8e7a}
+.flow .fi{display:flex;align-items:center;gap:5px}.flow .fi b{font-family:Consolas,monospace;font-size:10px;color:#a99c89}
+.flow .fi.on{color:var(--ink)}.flow .fi.on b{color:var(--red)}
+.flow .sep{color:#c3b6a1}
+.flow .rule{margin-left:auto;color:#9c8e7a;font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;font-weight:600;letter-spacing:.02em}
+main{position:relative;z-index:2;height:624px;padding:26px 36px 28px}
+.screen{display:none;height:100%;position:relative}
+.screen.on{display:block;animation:rise .32s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.kick{display:flex;align-items:center;gap:10px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:11px;font-weight:800;letter-spacing:.07em;color:#5a4f42}
+.kick::before{content:"";width:29px;height:4px;background:var(--red)}
+h1{font-size:43px;line-height:1.13;letter-spacing:-.055em;font-weight:900;margin:8px 0 8px}
+h1 .r{color:var(--red)}
+.lede{font-size:15px;line-height:1.55;color:#514639;margin:0 0 14px}
+/* write */
+.write-grid{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:34px;height:100%}
+.write-left{display:flex;flex-direction:column;min-width:0}
+.paper{background:var(--cream);border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);margin-top:0;flex:none}
+.paper-top{height:33px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:center;padding:0 15px;font-size:10.5px;color:#66594b;font-weight:700}
+#argument{display:block;width:100%;height:248px;border:0;outline:0;resize:none;background:transparent;padding:16px 18px;font-size:22px;line-height:1.66;color:var(--ink);font-family:"Microsoft YaHei",sans-serif;letter-spacing:.005em}
+.paper-foot{display:flex;justify-content:space-between;padding:0 15px 11px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;color:#8b7d6a}
+.cta-row{display:flex;align-items:center;gap:18px;margin-top:19px}
+.primary{border:2px solid var(--ink);background:var(--red);color:var(--ink);box-shadow:5px 5px 0 var(--ink);font-weight:900;font-size:17px;padding:11px 22px 12px;cursor:pointer;transition:transform .1s, box-shadow .1s}
+.primary:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--ink)}
+.primary:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink)}
+.no{font-family:Consolas,"Microsoft YaHei",monospace;font-size:11px;color:#62564a;font-weight:700}
+.side{height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.darkpanel{background:var(--ink);color:var(--cream);padding:22px 22px 23px;border--top:11px solid var(--red);position:relative;box-shadow:7px 7px 0 var(--red)}
+.darkpanel .stamp{position:absolute;right:16px;top:14px;font-family:Consolas,monospace;font-size:10px;color:#b7a794;border:1px solid #786c5c;padding:2px 5px}
+.darkpanel h2{font-size:21px;line-height:1.28;letter-spacing:-.035em;margin:26px 0 12px;font-weight:900}
+.darkpanel p{font-size:14px;line-height:1.65;color:#e2d6c4;margin:0 0 13px}
+.darkpanel ol{list-style:none;margin:0;padding:0;border-top:1px solid #615547;padding-top:12px}
+.darkpanel li{display:flex;gap:10px;font-size:12.5px;line-height:1.52;margin:0 0 7px;color:#cdbfac}
+.darkpanel li b{font-family:Consolas,monospace;color:var(--red);font-size:10px;padding-top:2px}
+.footnote{font-size:10px;color:#8f8170;margin-top:10px;text-align:right;line-height:1.4}
+
+/* objection */
+.objection-grid{display:grid;grid-template-columns:minmax(0,1fr) 365px;gap:31px;height:100%}
+.obj-left{display:flex;flex-direction:column;min-width:0}
+.letter{background:var(--cream);border:2px solid var(--ink);border-left:9px solid var(--red);box-shadow:8px 8px 0 var(--ink);padding:0 25px 16px 28px;margin-top:4px;flex:1;display:flex;flex-direction:column}
+.letter-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid var(--ink);height:34px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;color:#5e5244;letter-spacing:.03em}
+.letter-body{flex:1;padding-top:12px}
+.letter body{font-family:"SimSun","Songti SC",serif}
+.letter .quote{font-family:"SimSun","Songti SC",serif;font-size:25px;line-height:1.38;color:var(--red2);font-weight:700;margin:0 0 11px}
+.letter p{font-family:"SimSun","Songti SC",serif;font-size:19.5px;line-height:1.64;margin:0 0 9px;color:#27221c}
+.letter .qline{font-family:"Microsoft YaHei",sans-serif;font-size:16.5px;line-height:1.55;font-weight:800;color:var(--ink);border-top:1px solid var(--line);padding-top:10px;margin-top:11px}
+.letter .sig{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:9px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;color:#716555}
+.seal{display:inline-block;border:2px solid var(--red);color:var(--red);font-family:"SimSun",serif;font-size:20px;font-weight:900;padding:2px 7px;transform:rotate(-4deg);letter-spacing:.19em}
+.obj-right .kick{margin-bottom:4px}
+.obj-right h2{font-size:27px;line-height:1.22;letter-spacing:-.045em;margin:8px 0 9px}
+.obj-right .prompt{font-size:13px;line-height:1.62;color:#54483a;margin:0 0 11px}
+.stances{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.stance{border:1.5px solid var(--ink);background:transparent;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer}
+.stance.on{background:var(--red);box-shadow:3px 3px 0 var(--ink)}
+.reply-wrap{background:var(--cream);border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#reply{display:block;width:100%;height:202px;border:0;outline:0;resize:none;background:transparent;padding:11px 12px;font-size:14.2px;line-height:1.68;color:var(--ink)}
+.replyfoot{font-size:10px;color:#8d7e6b;padding:0 11px 8px;font-family:Consolas,"Microsoft YaHei",monospace}
+.submit-row{display:flex;align-items:center;gap:11px;margin-top:13px}
+.small-note{font-size:10.5px;color:#7a6c5a;line-height:1.45}
+/* revision */
+.revise-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px}
+.revise-head .lede{margin:0 0 11px}
+.revise-sub{font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;color:#7b6c5a;text-align:right;padding-bottom:12px;line-height:1.45}
+.diff{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;margin-top:8px;align-items:stretch}
+.dcard{background:var(--cream);border:2px solid var(--ink);padding:15px 18px 16px;min-height:307px}
+.dcard.after{border:2px solid var(--ink);box-shadow:7px 7px 0 var(--red);background:var(--ink);color:var(--cream)}
+.dlabel{display:flex;justify-content:space-between;font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;font-weight:700;color:#756856;margin-bottom:10px}
+.dcard.after .dlabel{color:#b6a692}
+.dcard .sentence{font-family:"SimSun","Songti SC",serif;font-size:24.5px;line-height:1.64;margin:0}
+.dcard .aftertext{font-family:"SimSun","Songti SC",serif;font-size:24.5px;line-height:1.64;color:var(--cream);margin:0}
+.strike{background:var(--red);text-decoration:line-through;padding:0 3px;color:var(--ink)}
+.darrow{display:grid;place-items:center;font-family:Arial,sans-serif;font-size:35px;color:var(--red);font-weight:900}
+.dnote{display:flex;gap:10px;align-items:center;margin-top:13px;flex-wrap:wrap}
+.dnote span{border:1px solid var(--ink);padding:4px 8px;font-size:11px;font-weight:800;background:var(--cream)}
+.dnote .big{background:var(--red);font-size:13px;padding:5px 10px}
+.revise-actions{display:flex;align-items:center;gap:16px;margin-top:13px}
+#btnSaveRevised{font-size:15px;padding:8px 16px 9px}
+/* dashboard */
+.dash-top{display:flex;justify-content:space-between;align-items:flex-end}
+.dash-top h1{margin-bottom:3px}
+.dash-top .meta{font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;color:#6d6050;line-height:1.6;text-align:right}
+.dash-body{display:grid;grid-template-columns:1fr 344px;gap:28px;margin-top:15px}
+.bigstat{display:flex;align-items:flex-end;gap:15px;margin-top:4px}
+.bigstat .n{font-family:Arial,Helvetica,sans-serif;font-size:139px;line-height:.77;font-weight:900;color:var(--red);letter-spacing:-.07em}
+.bigstat .cap{font-size:20px;line-height:1.45;font-weight:800;padding-bottom:4px}
+.bigstat .cap small{display:block;font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;font-weight:600;color:#7a6c5b;margin-top:6px;letter-spacing:.02em}
+.bars{width:100%;margin-top:21px}
+.brow{display:grid;grid-template-columns:155px 1fr 44px;gap:12px;align-items:center;margin-bottom:12px;font-size:14px;font-weight:800}
+.btrack{height:20px;background:#ddd1bf;border:1px solid #b6a88f;position:relative}
+.bfill{display:block;height:100%;background:var(--red);width:0%;transition:width 1.2s ease}
+.brow:nth-child(2) .bfill{background:var(--ink)}
+.brow:nth-child(3) .bfill{background:#8d7d68}
+.bnum{text-align:right;font-family:Arial,sans-serif;font-size:20px}
+.legend{font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;color:#7c6e5a;margin-top:7px}
+.dash-aside{background:var(--ink);color:var(--cream);padding:23px 22px;box-shadow:7px 7px 0 var(--red);height:452px}
+.dash-aside .lab{font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;color:#b5a690;letter-spacing:.09em}
+.dash-aside h2{font-size:27px;line-height:1.3;letter-spacing:-.04em;margin:16px 0 10px}
+.dash-aside h2 em{font-style:normal;color:var(--red)}
+.dash-aside p{font-size:14px;line-height:1.63;color:#dcd0be;margin:0 0 14px}
+.quote-mini{border-left:3px solid var(--red);padding-left:12px;font-family:"SimSun",serif;font-size:16px;line-height:1.55;color:#f1e6d5;margin:12px 0 13px}
+.dash-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;color:#877a69}
+.dash-caption{position:absolute;left:0;right:0;bottom:40px;font-size:12px;font-weight:700;color:#55493c}
+._note{position:absolute;left:36px;bottom:6px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;color:#8b7d6a;z-index:4}
+/* cursor for screen recording */
+#cursor{display:none;position:absolute;left:0;top:0;width:26px;height:32px;z-index:99;pointer-events:none;filter:drop-shadow(2px 3px 1px rgba(0,0,0,.25));transition:opacity .1s}
+#cursor.on{display:block}
+#cursor svg{width:100%;height:100%;display:block}
+#cursor .ring{display:none;position:absolute;left:-12px;top:-12px;width:38px;height:38px;border-radius:50%;border:3px solid var(--red)}
+#cursor.click .ring{display:block;animation:ring .35s ease-out}
+@keyframes ring{from{transform:scale(.35);opacity:1}to{transform:scale(1.3);opacity:0}}
+body.record .screen.on{animation:none !important}
+body.record *{transition:none !important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="mark">否</span><span class="name">不服</span><span class="en">THE<br>OBJECTION</span></div>
+    <div class="hrs"></div>
+    <div class="context">高中语文 · 思辨性写作</div>
+    <div class="hright"><span class="tag">可操作原型 / 预置案例</span><button class="btn-ghost" id="goTeacher">教师端 →</button></div>
+  </header>
+  <div class="flow">
+    <div class="fi" data-f="write"><b>01</b>写一段</div><span class="sep">→</span>
+    <div class="fi" data-f="objection"><b>02</b>收异议</div><span class="sep">→</span>
+    <div class="fi" data-f="response"><b>03</b>回应</div><span class="sep">→</span>
+    <div class="fi" data-f="revise"><b>04</b>改一句</div>
+    <div class="rule">不评分　/　不代写　/　不改你的句子</div>
+  </div>
+  <main>
+    <section class="screen on" id="step-write">
+      <div class="write-grid">
+        <div class="write-left">
+          <div class="kick">01　/　写下一段</div>
+          <h1>写下一段，<br><span class="r">给它一个反对者。</span></h1>
+          <p class="lede">不是评分。是让你的论证，遇到一个认真不同意它的人。</p>
+          <div class="paper">
+            <div class="paper-top"><span>高二语文 · 议论段练习　/　议题：顺境、逆境与成长</span><span>演示文本 · 可编辑</span></div>
+            <textarea id="argument" spellcheck="false">逆境更有利于人的成长。苏轼被贬黄州，才写出《赤壁赋》；贝多芬失聪以后，才写出《第九交响曲》。可见，逆境是伟大成就的必要条件。</textarea>
+            <div class="paper-foot"><span id="wc">79 字</span><span>观点可能不完美；先把它说出来。</span></div>
+          </div>
+          <div class="cta-row"><button class="primary" id="btnObject">交给反对者　→</button><span class="no">不评分 · 不代写 · 不改你的句子</span></div>
+        </div>
+        <aside class="side">
+          <div class="darkpanel"><span class="stamp">ONE THING ONLY</span>
+            <h2>它不教你写作。<br>它只做一件事：<br><span style="color:#f05e4d">不同意你。</span></h2>
+            <p>反对你的一个论证，不否定你这个人。</p>
+            <ol>
+              <li><b>01</b><span>先引用你的一句话。</span></li>
+              <li><b>02</b><span>只挑一个最要紧的缺口。</span></li>
+              <li><b>03</b><span>给你一个必须回答的问题。</span></li>
+              <li><b>04</b><span>你回应；你改自己的那一句。</span></li>
+            </ol>
+          </div>
+          <div class="footnote">“退—进—合”不是口号：<br>承认它，反驳它，或给结论划一条边界。</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen" id="step-objection">
+      <div class="objection-grid">
+        <div class="obj-left">
+          <div class="kick">02　/　你收到一封异议信</div>
+          <div class="letter">
+            <div class="letter-top"><span>异议编号 01　/　来自：一个不同意你的读者</span><span>反驳论证，不否定你</span></div>
+            <div class="letter-body">
+              <p class="quote">你写道：“逆境是伟大成就的必要条件。”</p>
+              <p>你举了苏轼与贝多芬。但这两个例子只说明：他们在逆境中依然取得了成就；这推不出“逆境是必要条件”。</p>
+              <p>如果有人在较顺遂的环境里，也写出了伟大作品，你的结论还立得住吗？</p>
+              <p class="qline">请回应：你举的例证，最多能证明到哪一步？</p>
+            </div>
+            <div class="sig"><span>一个认真读过你论证的人</span><span class="seal">异议</span></div>
+          </div>
+        </div>
+        <div class="obj-right">
+          <div class="kick">你的回应</div>
+          <h2>它只问这一处。<br>现在，你说话。</h2>
+          <p class="prompt">先选一种姿态，再写一句。接受、反驳，或限定——都算回应，不是投降。</p>
+          <div class="stances"><button class="stance" data-stance="accept">我接受这一点</button><button class="stance" data-stance="rebut">我想反驳</button><button class="stance" data-stance="limit">我只能限定</button></div>
+          <div class="reply-wrap"><textarea id="reply" placeholder="用你自己的话，回应这封信。可以引用原文，也可以举出一个理由。"></textarea><div class="replyfoot"><span id="replycount">0 字</span>　/　回应会留给老师看</div></div>
+          <div class="submit-row"><button class="primary" id="btnSubmitReply">提交回应　→</button><span class="small-note">原型只评“有没有回应”，<br>不自动判你写得对不对。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="step-revise">
+      <div class="revise-head">
+        <div><div class="kick">03　/　把回应按回自己的句子</div><h1>改的，是<span class="r">自己那一句。</span></h1><p class="lede">保留了判断，也给结论划了一条边界。</p></div>
+        <div class="revise-sub">原句 / 回应 / 修订<br>都保留为一个版本</div>
+      </div>
+      <div class="diff">
+        <div class="dcard before">
+          <div class="dlabel"><span>原文 · 议论段</span><span>修订前</span></div>
+          <p class="sentence">“可见，逆境是伟大成就的<span class="strike">必要条件</span>。”</p>
+          <p class="sentence" style="font-size:18px;color:#786d5e;line-height:1.6;margin-top:14px;">你把两个例子，从“他们做到了”推到了“必须如此”。</p>
+        </div>
+        <div class="darrow">→</div>
+        <div class="dcard after">
+          <div class="dlabel"><span>修订 · 同一个判断</span><span>修订后</span></div>
+          <p class="aftertext">“逆境可能促使一些人重新审视自己，但它不是伟大成就的<span style="color:#ff7562;font-weight:700;">必要条件</span>。”</p>
+          <p class="aftertext" style="font-size:18px;color:#c7b9a5;line-height:1.6;margin-top:14px;">你的立场还在，只是不再替它说大话。</p>
+        </div>
+      </div>
+      <div class="dnote"><span class="big">你改了一句</span><span>必要条件 → 可能 + 不是</span><span>保留了：逆境有价值</span><span>删掉了：以例代证</span></div>
+      <div class="revise-actions"><button class="primary" id="btnSaveRevised">保存修订　→</button><span class="small-note">下一次，会从这句开始。不是从零开始。</span></div>
+    </section>
+
+    <section class="screen" id="step-dashboard">
+      <div class="dash-top"><div><div class="kick">教师端　/　课堂视图</div><h1>全班，都在<span class="r">哪一句</span>上停住？</h1></div><div class="meta">议论文练习 · 高二 (3) 班<br>提交 32 份　/　原型演示</div></div>
+      <div class="dash-body">
+        <div class="dash-left"><div class="bigstat"><div class="n" id="dashN">19</div><div class="cap">份提交，卡在同一个缺口：<br>以例代证<span><small>SIMULATED CLASS DATA · 不是真实学生数据</small></span></div></div>
+          <div class="bars" id="bars"><div class="brow"><span>以例代证</span><div class="btrack"><span class="bfill" data-w="59"></span></div><span class="bnum">19</span></div><div class="brow"><span>把“可能”说成“必然”</span><div class="btrack"><span class="bfill" data-w="38"></span></div><span class="bnum">12</span></div><div class="brow"><span>例子与结论脱节</span><div class="btrack"><span class="bfill" data-w="3"></span></div><span class="bnum">1</span></div></div>
+          <div class="legend">全班 32 份 · 同一道题 · 同一位反对者　/　由教师选择下一步</div>
+        </div>
+        <aside class="dash-aside"><div class="lab">TEACHER, NOT THE ANSWER</div><h2>下一节课，<br>先讲<span style="color:#f05e4d">这一小步。</span></h2><p>不是再讲十篇范文。<br>只讲：例子，最多能证明到哪一步？</p><div class="quote-mini">“苏轼、贝多芬只能说明他们在逆境里仍然做到了；<br>不能说明，没有逆境就一定做不到。”</div><p>让学生把两份回应放在一起：<br>一份“我接受”，一份“我反驳”。<br>先看它们各自守住了什么。</p></aside>
+      </div>
+      <div class="dash-caption">教师审核过的异议，才会进入全班视图。</div>
+      <div class="dash-bottom"><span>不服 / 教师端 · 课堂视图</span><span>模拟数据 · 所有数字仅作产品示意，非课堂实测结果</span></div>
+    </section>
+  </main>
+  <div class="_note">实机演示 / 可操作原型 · 预置案例 · 非实时大模型</div>
+</div>
+<div id="cursor"><svg viewBox="0 0 28 34"><path d="M3 2 L3 26 L9 20 L14 31 L18 29 L13 18 L23 18 Z" fill="#171614" stroke="#faf5ea" stroke-width="2"/></svg><span class="ring"></span></div>
+<script>
+(function(){
+  "use strict";
+  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+  const state={step:'write',stance:null,reply:'',revised:false,replyDone:false};
+  const flowMap={write:'write',objection:'objection',response:'objection',revise:'revise',dashboard:'dashboard'};
+  function go(step){
+    state.step=step;
+    $$('.screen').forEach(x=>x.classList.remove('on'));
+    const id=step==='response'?'step-objection':('step-'+step);
+    const el=document.getElementById(id); if(el) el.classList.add('on');
+    $$('.flow .fi').forEach(x=>x.classList.toggle('on',x.dataset.f===flowMap[step]|| (step==='dashboard'&&false)));
+    if(step==='dashboard'){startBars();}
+    if(step==='objection'||step==='response'){ if(state.stance) $$('.stance').forEach(b=>b.classList.toggle('on',b.dataset.stance===state.stance)); }
+  }
+  window.goStep=go;
+  window.app={state,go,selectStance,submitReply,typeReply,typeArgument,setCursor,cursorClick};
+  function selectStance(s){
+    state.stance=s; $$('.stance').forEach(b=>b.classList.toggle('on',b.dataset.stance===s));
+    const ph={accept:'我接受这一点……',rebut:'我想反驳这一点，因为……',limit:'我承认……，但我想限定……'}[s]||'用你自己的话，回应这封信。';
+    if(!$('#reply').value) $('#reply').placeholder=ph;
+    go('response');
+  }
+  function updateReplyCount(){ const n=($('#reply').value||'').trim().length; $('#replycount').textContent=n+' 字'; }
+  function submitReply(){ if(!$('#reply').value.trim()){$('#reply').focus();return;} state.reply=$('#reply').value; state.replyDone=true; go('revise'); }
+  function typeReply(text){ state.stance=state.stance||'limit'; $$('.stance').forEach(b=>b.classList.toggle('on',b.dataset.stance==='limit')); go('response'); $('#reply').value=text; updateReplyCount(); }
+  function typeArgument(text){ $('#argument').value=text; updateArgumentCount(); }
+  function updateArgumentCount(){ $('#wc').textContent=($('#argument').value.trim().length||0)+' 字'; }
+  $('#argument').addEventListener('input',updateArgumentCount);
+  $('#reply').addEventListener('input',updateReplyCount);
+  $('#btnObject').addEventListener('click',()=>go('objection'));
+  $('#goTeacher').addEventListener('click',()=>go('dashboard'));
+  $$('.stance').forEach(b=>b.addEventListener('click',()=>selectStance(b.dataset.stance)));
+  $('#btnSubmitReply').addEventListener('click',submitReply);
+  $('#btnSaveRevised').addEventListener('click',()=>{ state.revised=true; go('dashboard'); });
+  function startBars(){
+    $$('.bfill').forEach(x=>{ x.style.width='0%'; setTimeout(()=>{ x.style.width=x.dataset.w+'%'; },80); });
+  }
+  const cursor=$('#cursor'); let clickTimer=null;
+  function setCursor(x,y,show=true){ cursor.classList.toggle('on',show); cursor.style.transform='translate('+x+'px,'+y+'px)'; }
+  function cursorClick(){ cursor.classList.add('click'); clearTimeout(clickTimer); clickTimer=setTimeout(()=>cursor.classList.remove('click'),380); }
+  window.setCursor=setCursor; window.cursorClick=cursorClick;
+  const q=new URLSearchParams(location.search);
+  const init=q.get('step')||'write';
+  if(q.get('record')==='1') document.body.classList.add('record');
+  if(q.get('cursor')==='1'){ cursor.classList.add('on'); }
+  if(q.get('reply')) { state.stance='limit'; $('#reply').value=q.get('reply'); updateReplyCount(); }
+  if(init==='dashboard'){ go('dashboard'); } else { go(init); }
+  if(q.get('text')) { $('#argument').value=q.get('text'); }
+  updateArgumentCount();
+  window.showFinal=function(){ if(!$('#reply').value) $('#reply').value='我承认，这两个例子只能说明他们在逆境中没有停下，不能证明逆境是必要条件。但我仍想保留：逆境会促使一些人重新审视自己。'; updateReplyCount(); state.reply=$('#reply').value; state.replyDone=true; state.stance='limit'; $$('.stance').forEach(b=>b.classList.toggle('on',b.dataset.stance==='limit')); go('revise'); };
+  window.showResponse=function(){ $('#reply').value='我承认，这两个例子只能说明他们在逆境中没有停下，不能证明逆境是必要条件。但我仍想保留：逆境会促使一些人重新审视自己。'; updateReplyCount(); selectStance('limit'); };
+  if(q.get('showreply')==='1') window.showResponse();
+  if(q.get('showrevised')==='1') window.showFinal();
+  // Deterministic screen recording of the real interactive prototype (12.2s–26.7s segment, viewed at t=0..14.5).
+  let prevT=-1;
+  function center(sel){const r=document.querySelector(sel).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
+  function lerp(a,b,p){return a+(b-a)*p;}
+  function ease(p){return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;}
+  function moveFromTo(t,t0,t1,a,b){let p=ease(Math.max(0,Math.min(1,(t-t0)/(t1-t0))));setCursor(lerp(a[0],b[0],p),lerp(a[1],b[1],p));}
+  window.playDemo=function(t){
+    t=Math.max(0,Math.min(14.5,t));
+    const cObject=center('#btnObject'), cLimit=center('[data-stance="limit"]'), cSubmit=center('#btnSubmitReply'), cSave=center('#btnSaveRevised');
+    const replyText='我承认，这两个例子只能说明他们在逆境中没有停下，不能证明逆境是必要条件。但我仍想保留：逆境会促使一些人重新审视自己。';
+    if(t<2){
+      if(state.step!=='write') go('write');
+      const start=[1050,610];
+      moveFromTo(t,.15,1.35,start,cObject);
+    } else if(t<4.3){
+      if(prevT<2){ $('#btnObject').click(); cursorClick(); }
+      moveFromTo(t,2.15,3.8,cObject,cLimit);
+    } else if(t<7.0){
+      if(prevT<4.3){ $('[data-stance="limit"]').click(); cursorClick(); }
+      $('#reply').value=replyText.slice(0,Math.floor(Math.max(0,Math.min(1,(t-4.65)/1.8))*replyText.length));
+      updateReplyCount();
+    } else if(t<10.4){
+      if(prevT<7.0){ $('#btnSubmitReply').click(); cursorClick(); }
+      moveFromTo(t,7.2,9.6,cLimit,cSave);
+    } else {
+      if(prevT<10.4){ $('#btnSaveRevised').click(); cursorClick(); }
+      const bp=Math.max(0,Math.min(1,(t-10.5)/1.2));
+      $$('.bfill').forEach(x=>x.style.width=(parseFloat(x.dataset.w)*bp)+'%');
+      if(t>11.4) setCursor(1190,646,false);
+    }
+    prevT=t;
+  };
+})();
+</script>
+</body>
+</html>

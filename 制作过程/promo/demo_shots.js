@@ -1,0 +1,25 @@
+const { spawn } = require('child_process');
+const fs=require('fs'), os=require('os'), path=require('path'); const {pathToFileURL}=require('url');
+const EDGE='C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+const ROOT='D:\\工作区\\不服_AI教育第三方案\\制作过程';
+const SRC=path.join(ROOT,'promo','dishui_demo.html'); const TMP=path.join(os.tmpdir(),'fubudemo_shots.html'); fs.copyFileSync(SRC,TMP);
+const PORT=9451; const profile=path.join(os.tmpdir(),'fubudemo-shots-'+Date.now());
+const edge=spawn(EDGE,['--headless=new','--disable-gpu','--hide-scrollbars','--no-first-run','--force-device-scale-factor=1','--remote-debugging-port='+PORT,'--user-data-dir='+profile,'--window-size=1280,720','about:blank'],{stdio:'ignore'});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{let ws,seq=0,pending=new Map(); let page;
+for(let i=0;i<60;i++){try{let l=await(await fetch('http://127.0.0.1:'+PORT+'/json/list')).json();page=l.find(x=>x.type==='page');if(page)break}catch(e){} await sleep(200)}
+ws=new WebSocket(page.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r);
+ws.onmessage=ev=>{let m=JSON.parse(ev.data); if(m.id&&pending.has(m.id)){let p=pending.get(m.id);pending.delete(m.id); if(m.error)p.reject(new Error(JSON.stringify(m.error)));else p.resolve(m.result)}};
+let send=(method,params={})=>{let id=++seq;pending.set(id,{});let old=pending.get(id);return new Promise((resolve,reject)=>{pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}))})};
+let ev=async(expression)=>{let r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.text+' '+(r.exceptionDetails.exception&&r.exceptionDetails.exception.description));return r.result.value};
+let shot=async(name)=>{let s=await send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false});fs.writeFileSync(path.join(ROOT,'assets',name+'.png'),Buffer.from(s.data,'base64'));console.log('shot',name)};
+await send('Page.enable'); await send('Runtime.enable'); await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+await send('Page.navigate',{url:pathToFileURL(TMP).href+'?step=write'}); await sleep(1500);
+await ev('document.fonts?document.fonts.ready.then(()=>true):true'); await sleep(500);
+await shot('demo_write');
+await ev("document.querySelector('#btnObject').click()"); await sleep(1000); await shot('demo_objection');
+await ev("window.app.typeReply('我承认，这两个例子只能说明他们在逆境中没有停下，不能证明逆境是必要条件。但我仍想保留：逆境会促使一些人重新审视自己。')"); await sleep(800); await shot('demo_response');
+await ev("window.app.submitReply()"); await sleep(800); await shot('demo_revise');
+await ev("document.querySelector('#btnSaveRevised').click()"); await sleep(1800); await shot('demo_dashboard');
+ws.close(); edge.kill(); console.log('done'); process.exit(0);
+})().catch(e=>{console.error(e.stack||e);try{edge.kill()}catch(_){}process.exit(2)});

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>不服 · 系统拓扑架构图</title>
+<style>
+:root{--paper:#f3eee3;--cream:#faf5e9;--ink:#121210;--red:#d63223;--red2:#a6261b;--muted:#726657;--line:#c9bca8}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.page{position:relative;width:1800px;height:1200px;overflow:hidden;background:var(--paper);padding:46px 50px 40px}
+.page:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(18,18,16,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(18,18,16,.035) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+.kick{position:relative;z-index:3;display:flex;gap:14px;align-items:center;font-family:Consolas,"Microsoft YaHei",monospace;font-size:16px;font-weight:800;letter-spacing:.06em;color:#5a4f42}
+.kick:before{content:"";width:42px;height:5px;background:var(--red)}
+h1{position:relative;z-index:3;font-size:53px;line-height:1.15;letter-spacing:-.055em;margin:10px 0 6px;font-weight:900}
+h1 em{font-style:normal;color:var(--red)}
+.sub{position:relative;z-index:3;margin:0 0 20px;font-size:19px;line-height:1.55;color:#4e4236}
+.sub b{background:var(--ink);color:var(--cream);padding:1px 6px 3px}
+.zones{position:relative;z-index:2;height:840px}
+.zone{position:absolute;top:0;height:840px;border:2px dashed #9f917d;background:rgba(250,245,233,.35)}
+.zone.a{left:0;width:360px}.zone.b{left:389px;width:832px}.zone.c{left:1255px;width:445px}
+.zlabel{position:absolute;left:16px;top:13px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:13px;letter-spacing:.08em;font-weight:800;color:#625647}
+.zdesc{position:absolute;left:16px;top:36px;font-size:12px;color:#7e705e}
+.node{position:absolute;background:var(--cream);border:2px solid var(--ink);padding:12px 14px;box-shadow:3px 3px 0 var(--ink);z-index:4}
+.node.hot{background:var(--red);color:var(--ink);border-color:var(--ink)}
+.node.dark{background:var(--ink);color:var(--cream)}
+.node.dark .t{color:var(--cream)}.node.dark .d{color:#cdbfac}.node.dark .k{color:#e3c8b5}
+.node .k{font-family:Consolas,"Microsoft YaHei",monospace;font-size:10px;letter-spacing:.08em;font-weight:700;color:#736555;display:block;margin-bottom:4px}
+.node .t{font-size:21px;line-height:1.23;font-weight:900;letter-spacing:-.025em;display:block}
+.node .d{font-size:13px;line-height:1.5;color:#55493c;margin-top:5px;display:block}
+.node .d b{font-weight:800;color:var(--ink)}
+.node.hot .d{color:#351612}
+.zone.a .node{left:18px;width:320px}
+.stu{top:70px;height:122px}.tch{top:214px;height:122px}.screen{top:358px;height:104px}.paper{top:484px;height:112px}.sso{top:618px;height:78px;background:var(--paper);box-shadow:none;border-style:dashed}.warn{top:712px;height:118px;border:0;background:var(--red);box-shadow:none;padding-left:16px}
+.warn .t{font-size:24px;line-height:1.28}.warn .d{font-size:13px;color:#2b1410}
+.zone.b .node{}
+.b-1{left:17px;top:70px;width:340px;height:102px}
+.b-2{left:17px;top:186px;width:340px;height:100px}
+.b-3{left:17px;top:317px;width:340px;height:102px}
+.b-4{left:410px;top:70px;width:390px;height:149px}
+.b-5{left:410px;top:259px;width:390px;height:115px}
+.b-6{left:17px;top:456px;width:340px;height:113px}
+.b-7{left:410px;top:421px;width:390px;height:120px}
+.b-8{left:17px;top:596px;width:340px;height:99px}
+.b-9{left:410px;top:575px;width:390px;height:84px}
+.b-10{left:17px;top:716px;width:340px;height:100px;background:var(--paper);border-style:dashed;box-shadow:none}
+.zone.c .node{left:18px;width:400px}
+.c-1{top:70px;height:128px;background:var(--red);border-color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.c-2{top:235px;height:142px}
+.c-3{top:404px;height:103px}
+.c-4{top:539px;height:89px;background:var(--paper);border-style:dashed;box-shadow:none}
+.c-5{top:666px;height:140px;background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:5px 5px 0 var(--red)}
+.c-5 .t{color:var(--cream)}.c-5 .d{color:#d7c8b4}.c-5 .k{color:#c5b29b}
+svg.wires{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.legend{position:absolute;left:0;right:0;bottom:14px;border-top:2px solid var(--ink);padding-top:10px;display:flex;justify-content:space-between;gap:25px;align-items:flex-start;font-size:13px;line-height:1.5;color:#5c5042;z-index:3}
+.legend b{font-family:Consolas,"Microsoft YaHei",monospace;font-size:11px;letter-spacing:.04em}
+.legend .red{color:var(--red2);font-weight:800}
+.legend .l{display:flex;align-items:center;gap:9px}
+.lsw{display:inline-block;height:0;width:26px;border-top:3px solid var(--ink)}.lsw.dash{border-top-style:dashed}.lsw.redline{border-top-color:var(--red)}
+small{font-family:Consolas,"Microsoft YaHei",monospace}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kick"><span>SYSTEM TOPOLOGY / 不服 v0.1</span><span>目标态逻辑拓扑＋红线</span></div>
+  <h1>一个模型，<em>三道闸门</em>：学生只看见一封被审核的异议。</h1>
+  <p class="sub">目标态 v0.1　·　<b>当前原型只实现本地界面闭环（预置案例）；本图不是已上线系统</b>　·　实线＝请求路径　虚线＝审核／异步</p>
+  <div class="zones">
+    <div class="zone a"><div class="zlabel">A / 终端层</div><div class="zdesc">学生的写作现场，教师的课堂视野</div>
+      <div class="node stu"><span class="k">STUDENT BROWSER</span><span class="t">学生端 · 写作台</span><span class="d">写一段 → 收异议 → 回应 → 改一句<br>只看到自己的版本；不显示全班级排名。</span></div>
+      <div class="node tch"><span class="k">TEACHER BROWSER</span><span class="t">教师端 · 审阅 + 课堂视图</span><span class="d">选议题 / 审异议 / 看聚合<br>“下一步先讲哪一句”由教师决定。</span></div>
+      <div class="node screen"><span class="k">CLASSROOM DISPLAY</span><span class="t">课堂大屏</span><span class="d">投一封异议，或并排对比“接受／反驳”的两种回应。</span></div>
+      <div class="node paper"><span class="k">LOW-TECH FALLBACK</span><span class="t">纸质备用</span><span class="d">同一封信、同一道题，离线也能讨论；不因设备把孩子挡在外面。</span></div>
+      <div class="node sso"><span class="k">SSO · PSEUDONYM</span><span class="t" style="font-size:16px">学校身份 / 匿名字母</span><span class="d">教师看整体；课堂展示默认去标识。</span></div>
+      <div class="node warn"><span class="t">不做：学生端<br>直连模型</span><span class="d">没有自由聊天框；没有“让 AI 给我写完”的入口。</span></div>
+    </div>
+
+    <div class="zone b"><div class="zlabel">B / 应用与业务编排层</div><div class="zdesc">把“一封异议信”做成受版本控制、可审核的课堂循环</div>
+      <div class="node b-1"><span class="k">API GATEWAY</span><span class="t">认证 · 限流 · 审计</span><span class="d">仅学校 SSO 进入；请求留痕；不向浏览器下发模型密钥。</span></div>
+      <div class="node b-2"><span class="k">STUDENT SERVICE</span><span class="t">学生端服务</span><span class="d">保存原句、异议信、回应、修订；四步状态机 <b>write→objection→reply→revise</b>。</span></div>
+      <div class="node b-3"><span class="k">TEACHER SERVICE</span><span class="t">教师端服务</span><span class="d">任务库、审核队列、班级聚合；只发布已确认的异议。</span></div>
+      <div class="node b-4 hot"><span class="k">ORCHESTRATOR / 异议编排</span><span class="t">只写“一个反对者”的编排器</span><span class="d">取学生文本原句 → 取教师批准的议题包 → 请求模型候选 → 交校验器 → 交教师审核。无自动发布。</span></div>
+      <div class="node b-5"><span class="k">GATE 3 · APPROVAL / HUMAN</span><span class="t">教师审核队列（闸门）</span><span class="d"><b>接受 / 改一字 / 退回重写</b>。<br>没被老师点过“可以”的异议，学生永远看不到。</span></div>
+      <div class="node b-6"><span class="k">VERSIONED STORE</span><span class="t">版本库</span><span class="d">原文 → 异议 → 回应 → 修订，<br>每次保留一个可回看的版本。</span></div>
+      <div class="node b-7"><span class="k">AGGREGATION</span><span class="t">班级聚合 / 教师视图</span><span class="d">按“以例代证／绝对化／例证脱节”等类型聚合；不排名、不生成能力标签。</span></div>
+      <div class="node b-8"><span class="k">CURRICULUM BANK</span><span class="t">教师任务库</span><span class="d">议题、母题、范文禁区、教师审过的知识包；均是人工选择。</span></div>
+      <div class="node b-9" style="background:var(--paper);border-style:dashed;box-shadow:none"><span class="k">EVAL &amp; AUDIT</span><span class="t">红队集 · 失败日志 · 复核</span><span class="d">每周抽检被退回的异议；模型/提示词版本留档，可回滚。</span></div>
+      <div class="node b-10"><span class="k">CURRENT PROTOTYPE = INTERFACE ONLY</span><span class="t" style="font-size:17px">可操作原型：本地 HTML、预置案例</span><span class="d">所有按钮、信件、回应、修订与教师视图可点；但不调用模型、不持久化、不接学校账号。</span></div>
+    </div>
+
+    <div class="zone c"><div class="zlabel">C / 模型与安全层</div><div class="zdesc">让模型只做一件事：起草候选异议</div>
+      <div class="node c-1"><span class="k">GATE 1 · MODEL ENDPOINT / DRAFT ONLY</span><span class="t">受控模型调用</span><span class="d">输入：学生文本 + 教师批准的知识包 + 提示词模板。<br>输出：<b>一封候选异议信 JSON</b>。不写范文、不续写正文、不打分。</span></div>
+      <div class="node c-2"><span class="k">GATE 2 · GUARDRAILS / VALIDATION</span><span class="t">硬规则校验器</span><span class="d">① 引用的原句必须真的存在<br>② 只保留 1 个论证缺口<br>③ 不引入无出处的“外部事实”<br>④ 必须给出一个可回应的问题</span></div>
+      <div class="node c-3"><span class="k">PROMPT + KNOWLEDGE</span><span class="t">提示词 / 知识包版本</span><span class="d">教师选定议题；不开放全网检索；每个版本可追溯、可回滚。</span></div>
+      <div class="node c-4"><span class="k">RED TEAM</span><span class="t">红队样例集</span><span class="d">“它会不会造事实？”“会不会把人辩成情绪？”</span></div>
+      <div class="node c-5"><span class="k">NON-NEGOTIABLE</span><span class="t">三条不可越线</span><span class="d">不生成学生正文<br>不自动打分 / 不公开排名<br>不把“反对”说成对人格的否定</span></div>
+    </div>
+
+    <svg class="wires" id="wires" aria-hidden="true">
+      <defs>
+        <marker id="arr" markerWidth="11" markerHeight="11" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#121210"/></marker>
+        <marker id="redarr" markerWidth="11" markerHeight="11" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#d63223"/></marker>
+      </defs>
+    </svg>
+    <div style="position:absolute;left:0;right:0;bottom:0;z-index:2;border-top:2px dotted #d63223;padding-top:4px;font-size:12px;color:#a6261b;font-weight:900;text-align:center;letter-spacing:.01em">× 没有这条线：学生端不直连模型；AI 只是候选，不是判决。</div>
+  </div>
+  <div class="legend">
+    <div class="l"><span class="lsw"></span><b>实线</b>　请求路径：终端 → 网关 → 服务 → 审核后返回</div>
+    <div class="l"><span class="lsw dash"></span><b>虚线</b>　审核 / 异步流：反馈与人工闸门</div>
+    <div class="l"><span class="lsw redline"></span><b class="red">红色</b>　不能越过的线 / 候选而非判决</div>
+    <div style="margin-left:auto;text-align:right;font-size:12px;color:#766856">原型证据：<code>dishui_demo.html</code>（本地）；本图是 v0.1 设计，不是已部署系统</div>
+  </div>
+</div>
+<script>
+(function(){
+  const zone=document.querySelector('.zones'), svg=document.getElementById('wires');
+  if(!zone||!svg) return;
+  const W=zone.clientWidth,H=zone.clientHeight;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.style.height=H+'px'; svg.style.width=W+'px';
+  const z=zone.getBoundingClientRect();
+  function B(sel){const r=document.querySelector(sel).getBoundingClientRect();return {l:r.left-z.left,t:r.top-z.top,r:r.right-z.left,b:r.bottom-z.top,w:r.width,h:r.height,cx:r.left-z.left+r.width/2,cy:r.top-z.top+r.height/2};}
+  function path(d,opt={}){
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',d); p.setAttribute('fill','none');
+    p.setAttribute('stroke',opt.color||'#121210'); p.setAttribute('stroke-width',opt.sw||2.6);
+    if(opt.dash) p.setAttribute('stroke-dasharray',opt.dash);
+    p.setAttribute('marker-end',opt.red?'url(#redarr)':'url(#arr)');
+    svg.appendChild(p); return p;
+  }
+  function label(x,y,text,opt={}){
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',x); t.setAttribute('y',y); t.setAttribute('font-size',opt.size||10.5);
+    t.setAttribute('font-weight','800'); t.setAttribute('fill',opt.color||'#5c5042');
+    t.setAttribute('paint-order','stroke'); t.setAttribute('stroke','#f3eee3'); t.setAttribute('stroke-width',4);
+    t.setAttribute('text-anchor',opt.anchor||'start'); t.textContent=text; svg.appendChild(t);
+  }
+  const stu=B('.stu'),tch=B('.tch'),b1=B('.b-1'),b2=B('.b-2'),b3=B('.b-3'),b4=B('.b-4'),b5=B('.b-5'),b6=B('.b-6'),b7=B('.b-7'),c1=B('.c-1'),c2=B('.c-2');
+  // 01 提交: student -> gateway
+  path(`M ${stu.r} ${stu.cy} L ${b1.l-4} ${b1.cy}`);
+  label(stu.r+8,stu.cy-8,'① 提交 / 回应');
+  // gateway -> student service
+  path(`M ${b1.cx} ${b1.b} L ${b1.cx} ${b2.t-4}`);
+  // student service -> orchestrator
+  const gx=b2.r+20;
+  path(`M ${b2.r} ${b2.cy-8} L ${gx} ${b2.cy-8} L ${gx} ${b4.cy+28} L ${b4.l-4} ${b4.cy+28}`);
+  label(b2.r+8,b2.cy-15,'原文');
+  // orchestrator -> model (red)
+  path(`M ${b4.r} ${b4.cy-10} L ${c1.l-4} ${c1.cy-10}`,{color:'#d63223',sw:3.5,red:true});
+  label(b4.r+7,b4.cy-19,'② 候选请求',{color:'#a6261b'});
+  // model -> validator
+  path(`M ${c1.cx} ${c1.b} L ${c1.cx} ${c2.t-4}`);
+  label(c1.cx+8,c1.b+15,'候选 JSON');
+  // validator -> approval gate (back across boundary)
+  path(`M ${c2.l} ${c2.cy} L ${b5.r+4} ${b5.cy}`,{color:'#d63223',red:true});
+  label(c2.l-8,c2.cy-8,'③ 校验通过',{color:'#a6261b',anchor:'end'});
+  // orchestrator -> teacher review
+  path(`M ${b4.cx} ${b4.b} L ${b4.cx} ${b5.t-4}`);
+  label(b4.cx+8,b4.b+17,'候选');
+  // teacher service -> approval gate (审阅)
+  path(`M ${b3.r} ${b3.cy-14} L ${b5.l-4} ${b5.cy+10}`,{dash:'7 5'});
+  label(b3.r-2,b3.cy-21,'审阅 / 退回',{anchor:'end'});
+  // approval -> versioned store via the corridor
+  const x1=b5.l-28;
+  path(`M ${b5.l} ${b5.cy} L ${x1} ${b5.cy} L ${x1} ${b6.cy} L ${b6.r+4} ${b6.cy}`);
+  label(x1+5,b5.cy+25,'④ 批准',{color:'#a6261b'});
+  // version store -> aggregation
+  path(`M ${b6.r} ${b6.cy+25} L ${b7.l-4} ${b7.cy+25}`,{dash:'7 5'});
+  label(b6.r-4,b6.cy+38,'聚合',{anchor:'end'});
+  // aggregation -> teacher service via corridor
+  const x2=b3.r+20;
+  path(`M ${b7.l} ${b7.cy-18} L ${x2} ${b7.cy-18} L ${x2} ${b3.cy+20} L ${b3.r+4} ${b3.cy+20}`,{dash:'7 5'});
+  label(x2+5,b7.cy-27,'教师视图');
+  // teacher browser -> teacher service
+  path(`M ${tch.r} ${tch.cy} L ${tch.r+20} ${tch.cy} L ${tch.r+20} ${b3.cy} L ${b3.l-4} ${b3.cy}`);
+  label(tch.r+7,tch.cy-8,'教师端');
+})();
+</script>
+</body>
+</html>

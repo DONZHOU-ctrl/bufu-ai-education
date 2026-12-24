@@ -1,0 +1,5 @@
+__pycache__/
+制作过程/frames3/
+制作过程/render/
+*.tmp
+*.log
